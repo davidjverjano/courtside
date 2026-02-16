@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Late 90's Heat Defensive Rating</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #000000;
+            color: #FFFFFF;
+            font-family: 'Bebas Neue', sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 1080px;
+            height: 1350px;
+            margin: 0 auto;
+            position: relative;
+            background: #000000;
+        }
+        
+        /* Background image with overlay */
+        .hero-section {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 400px;
+            background-image: url('https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/606a220a-562a-45a7-89f1-ab8e02e05dfa');
+            background-size: cover;
+            background-position: center top;
+            z-index: 1;
+        }
+        
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.8) 70%, #000000 100%);
+        }
+        
+        /* Title section */
+        .title-section {
+            position: absolute;
+            top: 180px;
+            left: 0;
+            width: 100%;
+            z-index: 2;
+            text-align: center;
+        }
+        
+        .main-title {
+            font-size: 80px;
+            font-weight: 400;
+            letter-spacing: 0.1em;
+            color: transparent;
+            -webkit-text-stroke: 2px #FFFFFF;
+            text-stroke: 2px #FFFFFF;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 36px;
+            font-weight: 400;
+            letter-spacing: 0.08em;
+            color: #FFFFFF;
+            margin-bottom: 30px;
+        }
+        
+        /* Legend */
+        .legend {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .legend-box {
+            width: 24px;
+            height: 24px;
+            border-radius: 2px;
+        }
+        
+        .legend-worst {
+            background: #F7B267;
+        }
+        
+        .legend-best {
+            background: #C75146;
+        }
+        
+        .legend-text {
+            font-size: 16px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+        
+        /* Chart section */
+        .chart-section {
+            position: absolute;
+            top: 430px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 900px;
+            z-index: 2;
+        }
+        
+        /* Column headers */
+        .chart-headers {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        
+        .rank-header {
+            width: 120px;
+            font-size: 18px;
+            letter-spacing: 0.08em;
+            text-align: center;
+        }
+        
+        .season-header {
+            width: 100px;
+            font-size: 18px;
+            letter-spacing: 0.08em;
+        }
+        
+        .chart-area {
+            position: relative;
+        }
+        
+        /* Grid lines */
+        .grid-container {
+            position: absolute;
+            left: 220px;
+            top: 0;
+            width: 680px;
+            height: 800px;
+        }
+        
+        .grid-line-vertical {
+            position: absolute;
+            width: 1px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .grid-line-solid {
+            background: rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Animations */
+        @keyframes fadeInSlide {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes growBar {
+            from {
+                width: 0;
+            }
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        /* X-axis labels */
+        .x-axis {
+            position: absolute;
+            left: 220px;
+            bottom: -40px;
+            width: 680px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .x-label {
+            font-size: 18px;
+            letter-spacing: 0.05em;
+        }
+        
+        .axis-title {
+            position: absolute;
+            left: 220px;
+            bottom: -80px;
+            font-size: 20px;
+            letter-spacing: 0.08em;
+        }
+        
+        .axis-subtitle {
+            color: #999999;
+            font-size: 16px;
+            margin-left: 10px;
+        }
+        
+        /* Data rows */
+        .data-row {
+            position: relative;
+            height: 180px;
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .rank-number {
+            width: 120px;
+            font-size: 100px;
+            font-weight: 400;
+            line-height: 1;
+            text-align: center;
+            opacity: 0;
+        }
+        
+        .season-label {
+            width: 100px;
+            font-size: 20px;
+            letter-spacing: 0.08em;
+            color: #F7B267;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            transform: rotate(180deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+        }
+        
+        .chart-row {
+            flex: 1;
+            position: relative;
+            height: 80px;
+        }
+        
+        /* Range bars */
+        .range-bar {
+            position: absolute;
+            height: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(90deg, #F7B267 0%, #C75146 100%);
+            border-radius: 4px;
+            opacity: 0;
+        }
+        
+        .range-marker {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 2px;
+            opacity: 0;
+        }
+        
+        .marker-worst {
+            background: #F7B267;
+        }
+        
+        .marker-best {
+            background: #C75146;
+        }
+        
+        .range-label {
+            position: absolute;
+            top: -35px;
+            transform: translateX(-50%);
+            font-size: 14px;
+            letter-spacing: 0.05em;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 4px 8px;
+            border-radius: 4px;
+            white-space: nowrap;
+            opacity: 0;
+        }
+        
+        /* Heat rating bubble */
+        .heat-bubble {
+            position: absolute;
+            top: -80px;
+            transform: translateX(-50%);
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.9) 100%);
+            border: 2px solid #FFFFFF;
+            border-radius: 30px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+        }
+        
+        .heat-logo {
+            width: 28px;
+            height: 28px;
+            background: #98002E;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .bubble-value {
+            font-size: 20px;
+            letter-spacing: 0.05em;
+        }
+        
+        .connector-line {
+            position: absolute;
+            width: 2px;
+            height: 70px;
+            background: #FFFFFF;
+            top: -70px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .container {
+                transform: scale(0.9);
+                transform-origin: top center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Hero Section -->
+        <div class="hero-section">
+            <div class="hero-overlay"></div>
+        </div>
+        
+        <!-- Title Section -->
+        <div class="title-section">
+            <h1 class="main-title">LATE 90'S</h1>
+            <h2 class="subtitle">HEAT'S DEFENSIVE RATING</h2>
+            
+            <!-- Legend -->
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-box legend-worst"></div>
+                    <span class="legend-text">League Worst</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box legend-best"></div>
+                    <span class="legend-text">League Best</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chart Section -->
+        <div class="chart-section">
+            <!-- Headers -->
+            <div class="chart-headers">
+                <div class="rank-header">NBA RANK</div>
+                <div class="season-header">NBA REGULAR SEASON</div>
+            </div>
+            
+            <!-- Chart Area -->
+            <div class="chart-area">
+                <!-- Grid Lines -->
+                <div class="grid-container">
+                    <div class="grid-line-vertical grid-line-solid" style="left: 0;"></div>
+                    <div class="grid-line-vertical" style="left: 170px;"></div>
+                    <div class="grid-line-vertical" style="left: 340px;"></div>
+                    <div class="grid-line-vertical" style="left: 510px;"></div>
+                    <div class="grid-line-vertical" style="left: 680px;"></div>
+                </div>
+                
+                <!-- Data Rows -->
+                <div id="dataRows"></div>
+                
+                <!-- X-axis -->
+                <div class="x-axis">
+                    <span class="x-label">110</span>
+                    <span class="x-label">105</span>
+                    <span class="x-label">100</span>
+                    <span class="x-label">95</span>
+                    <span class="x-label">90</span>
+                </div>
+                
+                <div class="axis-title">
+                    DEFENSIVE RATING
+                    <span class="axis-subtitle">[POINTS ALLOWED PER 100 POSSESSIONS]</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const data = [
+            { season: '1996-97', rank: '#1', heat: 99.2, worst: 110.8, best: 99.2 },
+            { season: '1997-98', rank: '#6', heat: 100.5, worst: 110.6, best: 97.5 },
+            { season: '1998-99', rank: '#8', heat: 97.1, worst: 108.6, best: 93.6 },
+            { season: '1999-00', rank: '#5', heat: 99.4, worst: 108.0, best: 96.4 }
+        ];
+        
+        const chartWidth = 680;
+        const minRating = 90;
+        const maxRating = 110;
+        
+        function ratingToPosition(rating) {
+            return ((maxRating - rating) / (maxRating - minRating)) * chartWidth;
+        }
+        
+        function createRow(rowData) {
+            const row = document.createElement('div');
+            row.className = 'data-row';
+            
+            // Rank
+            const rank = document.createElement('div');
+            rank.className = 'rank-number';
+            rank.textContent = rowData.rank;
+            rank.dataset.element = 'rank';
+            row.appendChild(rank);
+            
+            // Season
+            const season = document.createElement('div');
+            season.className = 'season-label';
+            season.textContent = rowData.season;
+            season.dataset.element = 'season';
+            row.appendChild(season);
+            
+            // Chart row
+            const chartRow = document.createElement('div');
+            chartRow.className = 'chart-row';
+            
+            const worstPos = ratingToPosition(rowData.worst);
+            const bestPos = ratingToPosition(rowData.best);
+            const heatPos = ratingToPosition(rowData.heat);
+            
+            // Range bar
+            const rangeBar = document.createElement('div');
+            rangeBar.className = 'range-bar';
+            rangeBar.style.left = `${Math.min(worstPos, bestPos)}px`;
+            const barWidth = Math.abs(bestPos - worstPos);
+            rangeBar.style.setProperty('--bar-width', `${barWidth}px`);
+            rangeBar.dataset.element = 'bar';
+            chartRow.appendChild(rangeBar);
+            
+            // Worst marker
+            const worstMarker = document.createElement('div');
+            worstMarker.className = 'range-marker marker-worst';
+            worstMarker.style.left = `${worstPos}px`;
+            worstMarker.dataset.element = 'marker';
+            chartRow.appendChild(worstMarker);
+            
+            // Worst label
+            const worstLabel = document.createElement('div');
+            worstLabel.className = 'range-label';
+            worstLabel.textContent = rowData.worst;
+            worstLabel.style.left = `${worstPos}px`;
+            worstLabel.dataset.element = 'label';
+            chartRow.appendChild(worstLabel);
+            
+            // Best marker
+            const bestMarker = document.createElement('div');
+            bestMarker.className = 'range-marker marker-best';
+            bestMarker.style.left = `${bestPos}px`;
+            bestMarker.dataset.element = 'marker';
+            chartRow.appendChild(bestMarker);
+            
+            // Best label
+            const bestLabel = document.createElement('div');
+            bestLabel.className = 'range-label';
+            bestLabel.textContent = rowData.best;
+            bestLabel.style.left = `${bestPos}px`;
+            bestLabel.dataset.element = 'label';
+            chartRow.appendChild(bestLabel);
+            
+            // Connector line
+            const connector = document.createElement('div');
+            connector.className = 'connector-line';
+            connector.style.left = `${heatPos}px`;
+            connector.dataset.element = 'connector';
+            chartRow.appendChild(connector);
+            
+            // Heat bubble
+            const bubble = document.createElement('div');
+            bubble.className = 'heat-bubble';
+            bubble.style.left = `${heatPos}px`;
+            bubble.dataset.element = 'bubble';
+            
+            const logo = document.createElement('div');
+            logo.className = 'heat-logo';
+            logo.innerHTML = '🔥';
+            bubble.appendChild(logo);
+            
+            const value = document.createElement('div');
+            value.className = 'bubble-value';
+            value.textContent = rowData.heat;
+            bubble.appendChild(value);
+            
+            chartRow.appendChild(bubble);
+            
+            row.appendChild(chartRow);
+            
+            return row;
+        }
+        
+        // Render all rows with animation
+        const container = document.getElementById('dataRows');
+        data.forEach((rowData, index) => {
+            const row = createRow(rowData);
+            container.appendChild(row);
+            
+            // Animate each row sequentially
+            const baseDelay = index * 600; // 600ms between each row
+            
+            setTimeout(() => {
+                // Rank number
+                const rank = row.querySelector('[data-element="rank"]');
+                rank.style.animation = 'fadeInSlide 0.5s ease-out forwards';
+                
+                // Season label
+                const season = row.querySelector('[data-element="season"]');
+                setTimeout(() => {
+                    season.style.animation = 'fadeInSlide 0.5s ease-out forwards';
+                }, 150);
+                
+                // Bar and markers
+                const bar = row.querySelector('[data-element="bar"]');
+                setTimeout(() => {
+                    bar.style.animation = 'growBar 0.8s ease-out forwards, fadeIn 0.8s ease-out forwards';
+                    bar.style.width = bar.style.getPropertyValue('--bar-width');
+                }, 300);
+                
+                const markers = row.querySelectorAll('[data-element="marker"]');
+                setTimeout(() => {
+                    markers.forEach(marker => {
+                        marker.style.animation = 'fadeIn 0.4s ease-out forwards';
+                    });
+                }, 500);
+                
+                const labels = row.querySelectorAll('[data-element="label"]');
+                setTimeout(() => {
+                    labels.forEach(label => {
+                        label.style.animation = 'fadeIn 0.4s ease-out forwards';
+                    });
+                }, 600);
+                
+                // Connector and bubble
+                const connector = row.querySelector('[data-element="connector"]');
+                setTimeout(() => {
+                    connector.style.animation = 'fadeIn 0.4s ease-out forwards';
+                }, 700);
+                
+                const bubble = row.querySelector('[data-element="bubble"]');
+                setTimeout(() => {
+                    bubble.style.animation = 'fadeIn 0.5s ease-out forwards';
+                }, 800);
+                
+            }, baseDelay);
+        });
+    </script>
+</body>
+</html>
